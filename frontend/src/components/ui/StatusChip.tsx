@@ -1,39 +1,29 @@
-import { Box, Typography, useTheme } from "@mui/material";
 import { COMPLAINT_STATUS_LABELS, type ComplaintStatus } from "../../types/enums";
 
-// 600-weight hex values read fine on a white/slate-50 background but wash out against the
-// near-black dark background — dark mode gets the brighter 400/500-weight equivalents instead.
-const COLOR_MAP = {
-  light: {
-    draft: "#94a3b8",
-    pending_triage: "#d97706",
-    pending_information: "#d97706",
-    under_investigation: "#2563eb",
-    pending_capa: "#2563eb",
-    closed: "#059669",
-    reopened: "#dc2626",
-  },
-  dark: {
-    draft: "#94a3b8",
-    pending_triage: "#fbbf24",
-    pending_information: "#fbbf24",
-    under_investigation: "#60a5fa",
-    pending_capa: "#60a5fa",
-    closed: "#34d399",
-    reopened: "#f87171",
-  },
-} satisfies Record<"light" | "dark", Record<ComplaintStatus, string>>;
+// Sharp, low-saturation rectangular tags matching SeverityChip's system.
+const STATUS_CLASSES: Record<ComplaintStatus, string> = {
+  draft:
+    "tw:bg-slate-50 tw:text-slate-600 tw:border-slate-200 tw:dark:bg-zinc-800/60 tw:dark:text-zinc-400 tw:dark:border-zinc-700",
+  pending_triage:
+    "tw:bg-amber-50 tw:text-amber-700 tw:border-amber-200 tw:dark:bg-amber-950/40 tw:dark:text-amber-400 tw:dark:border-amber-900",
+  pending_information:
+    "tw:bg-amber-50 tw:text-amber-700 tw:border-amber-200 tw:dark:bg-amber-950/40 tw:dark:text-amber-400 tw:dark:border-amber-900",
+  under_investigation:
+    "tw:bg-blue-50 tw:text-blue-700 tw:border-blue-200 tw:dark:bg-blue-950/40 tw:dark:text-blue-400 tw:dark:border-blue-900",
+  pending_capa:
+    "tw:bg-blue-50 tw:text-blue-700 tw:border-blue-200 tw:dark:bg-blue-950/40 tw:dark:text-blue-400 tw:dark:border-blue-900",
+  closed:
+    "tw:bg-emerald-50 tw:text-emerald-700 tw:border-emerald-200 tw:dark:bg-emerald-950/40 tw:dark:text-emerald-400 tw:dark:border-emerald-900",
+  reopened:
+    "tw:bg-red-50 tw:text-red-700 tw:border-red-200 tw:dark:bg-red-950/40 tw:dark:text-red-400 tw:dark:border-red-900",
+};
 
-/** Minimal status indicator: a small dot + label, matching dense enterprise table rows. */
 export function StatusChip({ status }: { status: ComplaintStatus }) {
-  const theme = useTheme();
-  const color = COLOR_MAP[theme.palette.mode][status];
   return (
-    <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
-      <Box sx={{ width: 6, height: 6, borderRadius: "50%", bgcolor: color, flexShrink: 0 }} />
-      <Typography variant="body2" sx={{ fontWeight: 500, fontSize: "0.75rem" }}>
-        {COMPLAINT_STATUS_LABELS[status]}
-      </Typography>
-    </Box>
+    <span
+      className={`tw:inline-flex tw:items-center tw:rounded tw:border tw:px-2 tw:py-0.5 tw:text-[11px] tw:font-medium ${STATUS_CLASSES[status]}`}
+    >
+      {COMPLAINT_STATUS_LABELS[status]}
+    </span>
   );
 }

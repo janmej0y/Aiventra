@@ -10,13 +10,14 @@ import {
   useTheme,
 } from "@mui/material";
 import { useMutation } from "@tanstack/react-query";
-import { Eye, EyeOff, FlaskConical, ShieldCheck, Sparkles } from "lucide-react";
+import { Eye, EyeOff, FlaskConical, Search, ShieldCheck, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { authApi } from "../../api/endpoints/auth";
 import { tokenStorage } from "../../api/client";
+import { Mono } from "../../components/ui/Mono";
 
 const schema = z.object({
   email: z.string().email("Enter a valid email address"),
@@ -29,6 +30,30 @@ const HIGHLIGHTS = [
   { icon: Sparkles, title: "AI-guided intake", copy: "Extraction, triage, and risk scoring in one pass." },
   { icon: ShieldCheck, title: "Audit-ready by design", copy: "Every action traced for GxP compliance." },
   { icon: FlaskConical, title: "Built for API & FDF", copy: "Purpose-fit for pharmaceutical manufacturing QMS." },
+] as const;
+
+const DEMO_ACCOUNTS = [
+  {
+    email: "admin@aiventra.ai",
+    password: "Admin@123",
+    role: "Admin",
+    icon: ShieldCheck,
+    color: "#60a5fa",
+  },
+  {
+    email: "qa.manager@aiventra.ai",
+    password: "Password@123",
+    role: "QA Manager",
+    icon: FlaskConical,
+    color: "#34d399",
+  },
+  {
+    email: "investigator@aiventra.ai",
+    password: "Password@123",
+    role: "Investigator",
+    icon: Search,
+    color: "#fbbf24",
+  },
 ] as const;
 
 // Keyframes shared by the brand panel's entrance, the form's entrance, and the molecule motif's
@@ -124,6 +149,98 @@ function BrandMotif() {
         strokeWidth="1.25"
         style={{ animation: "motifPulse 8s ease-in-out infinite 1s" }}
       />
+    </Box>
+  );
+}
+
+// Richer pharma scene for the mobile hero banner — a capped vial, tablet blister strip, and a
+// molecule chain, drawn as flat line-art so it stays crisp on any screen density without ever
+// shipping a raster asset. Distinct from BrandMotif (which is a sparse background texture): this
+// one is meant to be the visual focus of the mobile banner, not a faint backdrop.
+function MobileHeroArt() {
+  return (
+    <Box
+      component="svg"
+      viewBox="0 0 340 140"
+      aria-hidden
+      sx={{ position: "absolute", right: -10, bottom: -14, width: 200, height: "auto", opacity: 0.9 }}
+    >
+      <g fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="1.5" strokeLinecap="round">
+        {/* Vial */}
+        <path d="M120 30 L120 20 L150 20 L150 30" />
+        <rect x="118" y="30" width="34" height="70" rx="8" />
+        <line x1="118" y1="55" x2="152" y2="55" />
+        <line x1="126" y1="14" x2="144" y2="14" strokeWidth="3" />
+
+        {/* Blister strip */}
+        <rect x="20" y="70" width="70" height="30" rx="4" />
+        <circle cx="35" cy="85" r="7" />
+        <circle cx="55" cy="85" r="7" />
+        <circle cx="75" cy="85" r="7" />
+
+        {/* Molecule chain */}
+        <circle cx="230" cy="40" r="7" />
+        <circle cx="260" cy="55" r="7" />
+        <circle cx="255" cy="85" r="7" />
+        <circle cx="290" cy="30" r="7" />
+        <line x1="230" y1="40" x2="260" y2="55" />
+        <line x1="260" y1="55" x2="255" y2="85" />
+        <line x1="260" y1="55" x2="290" y2="30" />
+      </g>
+    </Box>
+  );
+}
+
+function MobileHero({ isDark }: { isDark: boolean }) {
+  return (
+    <Box
+      sx={{
+        display: { xs: "block", md: "none" },
+        position: "relative",
+        overflow: "hidden",
+        px: 3,
+        pt: 4,
+        pb: 6,
+        mb: -3,
+        background: isDark
+          ? "radial-gradient(circle at 12% 0%, #1e3a8a 0%, #0f172a 55%, #020617 100%)"
+          : "radial-gradient(circle at 12% 0%, #1e40af 0%, #0f172a 60%, #020617 100%)",
+        color: "#fff",
+      }}
+    >
+      <MobileHeroArt />
+      <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2, position: "relative", zIndex: 1 }}>
+        <Box
+          sx={{
+            width: 32,
+            height: 32,
+            borderRadius: 1.5,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            bgcolor: "rgba(255,255,255,0.1)",
+            border: "1px solid rgba(255,255,255,0.16)",
+          }}
+        >
+          <ShieldCheck size={18} strokeWidth={2.25} color="#93c5fd" />
+        </Box>
+        <Typography sx={{ fontSize: "1.0625rem", fontWeight: 700, letterSpacing: "-0.01em" }}>
+          Aiventra
+        </Typography>
+      </Stack>
+      <Typography
+        sx={{
+          position: "relative",
+          zIndex: 1,
+          fontSize: "1.25rem",
+          fontWeight: 700,
+          letterSpacing: "-0.02em",
+          lineHeight: 1.3,
+          maxWidth: 200,
+        }}
+      >
+        Complaint intelligence for pharma QA teams.
+      </Typography>
     </Box>
   );
 }
@@ -248,9 +365,11 @@ export default function LoginPage() {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
   const [showPassword, setShowPassword] = useState(false);
+  const [activeDemoRole, setActiveDemoRole] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
@@ -260,53 +379,62 @@ export default function LoginPage() {
       tokenStorage.set(tokens);
       navigate("/dashboard", { replace: true });
     },
+    onSettled: () => setActiveDemoRole(null),
   });
 
   const onSubmit = (values: FormValues) => mutation.mutate(values);
+
+  function loginAsDemo(account: (typeof DEMO_ACCOUNTS)[number]) {
+    setValue("email", account.email);
+    setValue("password", account.password);
+    setActiveDemoRole(account.role);
+    mutation.mutate({ email: account.email, password: account.password });
+  }
 
   return (
     <Box
       sx={{
         minHeight: "100vh",
         display: "flex",
+        flexDirection: { xs: "column", md: "row" },
         bgcolor: isDark ? "#020617" : "#f8fafc",
       }}
     >
       <style>{ENTRANCE_STYLES}</style>
       <BrandPanel />
+      <MobileHero isDark={isDark} />
 
       <Box
         sx={{
           flex: 1,
           display: "flex",
-          alignItems: "center",
+          alignItems: { xs: "flex-start", md: "center" },
           justifyContent: "center",
           px: 3,
-          py: 6,
+          py: { xs: 0, md: 6 },
           position: "relative",
           background: isDark
             ? "radial-gradient(circle at 80% 15%, rgba(37,99,235,0.10), transparent 55%)"
             : "radial-gradient(circle at 80% 15%, rgba(37,99,235,0.05), transparent 55%)",
         }}
       >
-        <Box sx={{ width: "100%", maxWidth: 380, animation: "loginFadeSlideUp 450ms ease-out 80ms both" }}>
-          <Box sx={{ display: { xs: "flex", md: "none" }, alignItems: "center", gap: 1, mb: 4 }}>
-            <Box
-              sx={{
-                width: 32,
-                height: 32,
-                borderRadius: 1.5,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                bgcolor: isDark ? "rgba(37,99,235,0.16)" : "rgba(37,99,235,0.08)",
-              }}
-            >
-              <ShieldCheck size={18} strokeWidth={2.25} color="#2563eb" />
-            </Box>
-            <Typography variant="h4">Aiventra</Typography>
-          </Box>
-
+        <Box
+          sx={{
+            width: "100%",
+            maxWidth: 380,
+            animation: "loginFadeSlideUp 450ms ease-out 80ms both",
+            position: "relative",
+            zIndex: 1,
+            bgcolor: { xs: "background.paper", md: "transparent" },
+            borderRadius: { xs: 3, md: 0 },
+            boxShadow: {
+              xs: isDark ? "0 -4px 24px rgba(0,0,0,0.4)" : "0 -4px 24px rgba(15,23,42,0.08)",
+              md: "none",
+            },
+            p: { xs: 3, md: 0 },
+            pt: { xs: 3.5, md: 0 },
+          }}
+        >
           <Stack spacing={0.75} sx={{ mb: 4 }}>
             <Typography sx={{ fontSize: "1.375rem", fontWeight: 700, letterSpacing: "-0.02em" }}>
               Welcome back
@@ -389,19 +517,80 @@ export default function LoginPage() {
             </Stack>
           </form>
 
-          <Box
-            sx={{
-              mt: 3,
-              p: 1.5,
-              borderRadius: 1.5,
-              border: "1px dashed",
-              borderColor: "divider",
-              bgcolor: "action.hover",
-            }}
-          >
-            <Typography variant="caption" color="text.secondary">
-              Demo account: <b>admin@aiventra.ai</b> / Admin@123
-            </Typography>
+          <Box sx={{ mt: 3.5 }}>
+            <Stack direction="row" alignItems="center" spacing={1.25} sx={{ mb: 1.25 }}>
+              <Box sx={{ flex: 1, height: "1px", bgcolor: "divider" }} />
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ fontSize: "0.6875rem", fontWeight: 600, whiteSpace: "nowrap" }}
+              >
+                Or try a demo account
+              </Typography>
+              <Box sx={{ flex: 1, height: "1px", bgcolor: "divider" }} />
+            </Stack>
+
+            <Stack spacing={0.75}>
+              {DEMO_ACCOUNTS.map((account) => {
+                const isActive = activeDemoRole === account.role && mutation.isPending;
+                return (
+                  <Box
+                    key={account.role}
+                    component="button"
+                    type="button"
+                    onClick={() => loginAsDemo(account)}
+                    disabled={mutation.isPending}
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1.25,
+                      width: "100%",
+                      p: 1,
+                      border: "1px solid",
+                      borderColor: "divider",
+                      borderRadius: 1.5,
+                      bgcolor: "background.paper",
+                      cursor: mutation.isPending ? "default" : "pointer",
+                      textAlign: "left",
+                      font: "inherit",
+                      color: "inherit",
+                      opacity: mutation.isPending && !isActive ? 0.5 : 1,
+                      transition: "border-color 100ms ease-out, background-color 100ms ease-out",
+                      "&:hover": mutation.isPending
+                        ? {}
+                        : { borderColor: account.color, bgcolor: "action.hover" },
+                      "&:focus-visible": { outline: "2px solid", outlineColor: account.color, outlineOffset: 2 },
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: 30,
+                        height: 30,
+                        borderRadius: 1,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                        bgcolor: `${account.color}1a`,
+                      }}
+                    >
+                      <account.icon size={15} strokeWidth={2} color={account.color} />
+                    </Box>
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Typography sx={{ fontSize: "0.75rem", fontWeight: 600 }}>{account.role}</Typography>
+                      <Mono color="text.secondary" sx={{ fontSize: "0.6875rem" }}>
+                        {account.email}
+                      </Mono>
+                    </Box>
+                    {isActive && (
+                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: "0.6875rem", flexShrink: 0 }}>
+                        Signing in…
+                      </Typography>
+                    )}
+                  </Box>
+                );
+              })}
+            </Stack>
           </Box>
         </Box>
       </Box>

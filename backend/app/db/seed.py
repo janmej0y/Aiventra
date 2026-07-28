@@ -61,7 +61,7 @@ def seed():
 
         admin = User(
             email="admin@aiventra.ai",
-            full_name="Priya Sharma",
+            full_name="Janmejoy Mahato",
             hashed_password=hash_password("Admin@123"),
             role=UserRole.ADMIN,
         )

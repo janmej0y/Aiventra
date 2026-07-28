@@ -494,17 +494,9 @@ export default function CreateComplaintPage() {
 function FormSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Box>
-      <Typography
-        variant="h6"
-        sx={{
-          mb: 1.25,
-          fontWeight: 800,
-          color: "primary.main",
-          letterSpacing: "0.04em",
-        }}
-      >
+      <div className="tw:mb-2.5 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wider tw:text-slate-500 tw:dark:text-zinc-500">
         {title}
-      </Typography>
+      </div>
       {children}
     </Box>
   );

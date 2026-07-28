@@ -111,7 +111,7 @@ export default function DashboardPage() {
                     <XAxis dataKey="period" fontSize={12} />
                     <YAxis fontSize={12} allowDecimals={false} />
                     <Tooltip content={<ChartTooltip valueFormatter={(v) => `${v} complaints`} />} />
-                    <Line type="monotone" dataKey="count" stroke="#2563eb" strokeWidth={2} dot={false} />
+                    <Line type="monotone" dataKey="count" stroke="#2563eb" strokeWidth={1.5} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </ChartCard>

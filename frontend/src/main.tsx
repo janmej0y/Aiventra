@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { Provider as ReduxProvider } from "react-redux";
 import App from "./App.tsx";
 import "./index.css";
+import "./tailwind.css";
 import { queryClient } from "./api/queryClient";
 import { store } from "./app/store";
 import { AppThemeProvider } from "./theme/ThemeContext";

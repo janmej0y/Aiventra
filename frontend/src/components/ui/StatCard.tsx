@@ -20,6 +20,7 @@ export function StatCard({
   tone = "default",
   delay = 0,
   onClick,
+  trend,
 }: {
   label: string;
   value: string | number;
@@ -29,6 +30,9 @@ export function StatCard({
   delay?: number;
   /** When set, the whole card becomes a keyboard-accessible button (e.g. drill into a filtered list). */
   onClick?: () => void;
+  /** Period-over-period delta, e.g. +12 for "+12% vs last period". Omit until real trend data
+   * exists server-side — never fabricate this number. */
+  trend?: number;
 }) {
   const toneColor = {
     default: { fg: "#2563eb", bg: "rgba(37,99,235,0.1)" },
@@ -39,13 +43,15 @@ export function StatCard({
 
   return (
     <Paper
-      variant="outlined"
       {...(onClick
         ? { component: "button", type: "button", onClick, tabIndex: 0 }
         : {})}
       sx={{
         p: 1.75,
-        borderRadius: 1.5,
+        borderRadius: "6px",
+        border: "1px solid",
+        borderColor: (theme) => (theme.palette.mode === "dark" ? "#27272a" : "#e2e8f0"),
+        bgcolor: (theme) => (theme.palette.mode === "dark" ? "#18181b" : "#ffffff"),
         display: "flex",
         alignItems: "flex-start",
         justifyContent: "space-between",
@@ -76,7 +82,23 @@ export function StatCard({
         >
           {label}
         </Typography>
-        <StatValue value={value} />
+        <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.75 }}>
+          <StatValue value={value} />
+          {trend != null && (
+            <span
+              className={`tw:font-mono tw:text-xs tw:font-medium ${
+                trend > 0
+                  ? "tw:text-emerald-600 tw:dark:text-emerald-400"
+                  : trend < 0
+                    ? "tw:text-red-600 tw:dark:text-red-400"
+                    : "tw:text-slate-500 tw:dark:text-zinc-400"
+              }`}
+            >
+              {trend > 0 ? "+" : ""}
+              {trend}%
+            </span>
+          )}
+        </Box>
       </Box>
       <Box
         sx={{

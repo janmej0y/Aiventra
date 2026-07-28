@@ -1,6 +1,3 @@
-import { Box, Paper, Stack, Typography } from "@mui/material";
-import { monoFontFamily } from "../../theme/tokens";
-
 interface TooltipEntry {
   color?: string;
   name?: string;
@@ -15,72 +12,38 @@ interface Props {
   valueFormatter?: (value: number | string, name?: string) => string;
 }
 
-/** Custom Recharts tooltip matching the app's card styling — sharp radius, mono numbers,
- * color swatch per series — so charts don't leak Recharts' default unstyled tooltip look. */
+/** Custom Recharts tooltip — always-dark chip (independent of page theme) with monospace
+ * values, matching the floating-tooltip convention in Linear/Stripe-style dashboards. */
 export function ChartTooltip({ active, label, payload, labelFormatter, valueFormatter }: Props) {
   if (!active || !payload || payload.length === 0) return null;
 
   const displayLabel = label != null ? (labelFormatter ? labelFormatter(label) : String(label)) : null;
 
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        borderRadius: 1,
-        px: 1.25,
-        py: 1,
-        boxShadow: (theme) =>
-          theme.palette.mode === "dark"
-            ? "0 2px 8px rgba(0,0,0,0.5)"
-            : "0 2px 8px rgba(15,23,42,0.08)",
-        minWidth: 120,
-      }}
-    >
+    <div className="tw:min-w-[130px] tw:rounded-md tw:border tw:border-zinc-800 tw:bg-zinc-900 tw:px-3 tw:py-2 tw:shadow-lg">
       {displayLabel && (
-        <Typography
-          variant="caption"
-          sx={{ display: "block", fontWeight: 600, mb: 0.5, fontSize: "0.6875rem" }}
-        >
-          {displayLabel}
-        </Typography>
+        <div className="tw:mb-1 tw:text-[11px] tw:font-semibold tw:text-zinc-100">{displayLabel}</div>
       )}
-      <Stack spacing={0.375}>
+      <div className="tw:flex tw:flex-col tw:gap-1">
         {payload.map((entry, i) => (
-          <Stack key={i} direction="row" alignItems="center" spacing={0.75}>
+          <div key={i} className="tw:flex tw:items-center tw:gap-1.5">
             {entry.color && (
-              <Box
-                sx={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: "50%",
-                  bgcolor: entry.color,
-                  flexShrink: 0,
-                }}
+              <span
+                className="tw:h-1.5 tw:w-1.5 tw:shrink-0 tw:rounded-full"
+                style={{ backgroundColor: entry.color }}
               />
             )}
-            {entry.name && (
-              <Typography variant="caption" color="text.secondary" sx={{ fontSize: "0.6875rem" }}>
-                {entry.name}
-              </Typography>
-            )}
-            <Typography
-              variant="caption"
-              sx={{
-                fontFamily: monoFontFamily,
-                fontWeight: 600,
-                fontSize: "0.6875rem",
-                ml: "auto",
-              }}
-            >
+            {entry.name && <span className="tw:text-[11px] tw:text-zinc-400">{entry.name}</span>}
+            <span className="tw:ml-auto tw:font-mono tw:text-[11px] tw:font-semibold tw:text-zinc-100">
               {entry.value != null
                 ? valueFormatter
                   ? valueFormatter(entry.value, entry.name)
                   : entry.value
                 : "—"}
-            </Typography>
-          </Stack>
+            </span>
+          </div>
         ))}
-      </Stack>
-    </Paper>
+      </div>
+    </div>
   );
 }

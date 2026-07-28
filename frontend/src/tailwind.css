@@ -1,0 +1,9 @@
+/* Tailwind, scoped to coexist with MUI:
+   - Import theme + utilities directly instead of the bundled "tailwindcss" entrypoint, which
+     also pulls in preflight.css (a CSS reset). MUI's CssBaseline already resets/normalizes the
+     DOM — running both resets fights over box-sizing, button/input appearance, and table borders.
+   - dark: variant keyed off [data-theme="dark"] on <html>, which ThemeContext.tsx already sets
+     on every mode toggle — no second dark-mode source of truth. */
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

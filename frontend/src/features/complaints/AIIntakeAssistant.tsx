@@ -13,7 +13,6 @@ import {
 } from "@mui/material";
 import {
   AlertCircle,
-  Check,
   File as FileIcon,
   Loader2,
   Mic,
@@ -395,34 +394,26 @@ export function AIIntakeAssistant({
 
 function EmptyThread({ onBrowse }: { onBrowse: () => void }) {
   return (
-    <Box
-      sx={{
-        flex: 1,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        textAlign: "center",
-        color: "text.secondary",
-      }}
-    >
-      <Box sx={{ fontSize: "1.75rem", opacity: 0.7, mb: 1.25 }} aria-hidden>
-        📋✨
-      </Box>
-      <Typography variant="body2" sx={{ fontSize: "0.8125rem", fontWeight: 700, mb: 0.5 }}>
-        Drop a complaint document, or start typing below
-      </Typography>
-      <Typography variant="caption" sx={{ fontSize: "0.75rem" }}>
-        I'll extract the fields and populate the form automatically —{" "}
-        <Box
-          component="span"
-          onClick={onBrowse}
-          sx={{ color: "primary.main", fontWeight: 600, cursor: "pointer" }}
-        >
-          browse a file
-        </Box>{" "}
-        to get started.
-      </Typography>
+    <Box sx={{ flex: 1, display: "flex", p: 1 }}>
+      <div className="tw:flex tw:flex-1 tw:flex-col tw:items-center tw:justify-center tw:rounded-md tw:border tw:border-dashed tw:border-slate-300 tw:px-6 tw:py-8 tw:text-center tw:dark:border-zinc-700">
+        <div className="tw:mb-3 tw:text-2xl tw:opacity-70" aria-hidden>
+          📋✨
+        </div>
+        <p className="tw:mb-1 tw:text-[13px] tw:font-bold tw:text-slate-700 tw:dark:text-zinc-200">
+          Drop a complaint document, or start typing below
+        </p>
+        <p className="tw:text-xs tw:text-slate-500 tw:dark:text-zinc-500">
+          I'll extract the fields and populate the form automatically —{" "}
+          <button
+            type="button"
+            onClick={onBrowse}
+            className="tw:cursor-pointer tw:border-0 tw:bg-transparent tw:p-0 tw:font-mono tw:font-semibold tw:text-blue-600 tw:dark:text-blue-400"
+          >
+            browse a file
+          </button>{" "}
+          to get started.
+        </p>
+      </div>
     </Box>
   );
 }
@@ -619,46 +610,35 @@ function MessageBubble({
   );
 }
 
+// Terminal-style extraction log — the LangGraph node sequence rendered as if it were server
+// stdout, matching the "technical drop zone" the workstation brief calls for.
 function NodeProgressList({ currentIndex, active }: { currentIndex: number; active: boolean }) {
   return (
-    <Stack spacing={0.5}>
+    <div className="tw:rounded-md tw:bg-slate-900 tw:p-3 tw:font-mono tw:text-xs tw:dark:bg-black">
       {LANGGRAPH_NODES.map((node, i) => {
         const done = i < currentIndex || (!active && currentIndex >= LANGGRAPH_NODES.length - 1);
         const isCurrent = active && i === currentIndex;
         const pending = !done && !isCurrent;
         return (
-          <Stack
+          <div
             key={node.key}
-            direction="row"
-            alignItems="center"
-            spacing={1}
-            sx={{
-              opacity: pending ? 0.5 : 1,
-              transition: "opacity 150ms ease-out",
-            }}
+            className={`tw:flex tw:items-center tw:gap-2 tw:py-0.5 ${pending ? "tw:opacity-40" : "tw:opacity-100"}`}
           >
-            <Box sx={{ width: 14, display: "flex", justifyContent: "center", flexShrink: 0 }}>
+            <span className="tw:w-3 tw:shrink-0 tw:text-center">
               {done ? (
-                <Check size={12} color="#059669" strokeWidth={2.5} />
+                <span className="tw:text-emerald-400">✓</span>
               ) : isCurrent ? (
-                <Loader2 size={12} className="spin" color="#2563eb" />
+                <Loader2 size={11} className="spin" style={{ display: "inline", color: "#60a5fa" }} />
               ) : (
-                <Box sx={{ width: 4, height: 4, borderRadius: "50%", bgcolor: "divider" }} />
+                <span className="tw:text-slate-600">·</span>
               )}
-            </Box>
-            <Typography
-              variant="body2"
-              sx={{
-                fontSize: "0.75rem",
-                color: done ? "text.primary" : isCurrent ? "primary.main" : "text.secondary",
-                fontWeight: done || isCurrent ? 500 : 400,
-              }}
-            >
+            </span>
+            <span className={done ? "tw:text-slate-200" : isCurrent ? "tw:text-blue-400" : "tw:text-slate-500"}>
               {node.label}
-            </Typography>
-          </Stack>
+            </span>
+          </div>
         );
       })}
-    </Stack>
+    </div>
   );
 }

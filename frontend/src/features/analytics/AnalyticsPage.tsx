@@ -1,5 +1,6 @@
 import { Box, Grid, Paper, Skeleton } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import {
   Bar,
   BarChart,
@@ -15,6 +16,34 @@ import { ChartCard } from "../../components/ui/ChartCard";
 import { ChartTooltip } from "../../components/ui/ChartTooltip";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { COMPLAINT_TYPE_LABELS } from "../../types/enums";
+
+const RANGES = ["7d", "30d", "ytd"] as const;
+type Range = (typeof RANGES)[number];
+const RANGE_LABELS: Record<Range, string> = { "7d": "Last 7 days", "30d": "Last 30 days", ytd: "YTD" };
+
+/** Visual-only for now — the dashboard endpoint has no date-range query param yet, so this
+ * doesn't refetch data. Wire it up once the backend supports a date filter; a toggle that looks
+ * functional but silently does nothing would be worse than not having it. */
+function DateRangeToolbar({ value, onChange }: { value: Range; onChange: (r: Range) => void }) {
+  return (
+    <div className="tw:inline-flex tw:rounded-md tw:border tw:border-slate-200 tw:p-0.5 tw:dark:border-zinc-800">
+      {RANGES.map((r) => (
+        <button
+          key={r}
+          type="button"
+          onClick={() => onChange(r)}
+          className={`tw:rounded tw:px-2.5 tw:py-1 tw:text-xs tw:font-medium tw:transition-colors tw:duration-100 ${
+            value === r
+              ? "tw:bg-slate-900 tw:text-white tw:dark:bg-zinc-100 tw:dark:text-zinc-900"
+              : "tw:text-slate-500 tw:hover:text-slate-900 tw:dark:text-zinc-500 tw:dark:hover:text-zinc-100"
+          }`}
+        >
+          {RANGE_LABELS[r]}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function AnalyticsSkeleton() {
   return (
@@ -32,6 +61,7 @@ function AnalyticsSkeleton() {
 }
 
 export default function AnalyticsPage() {
+  const [range, setRange] = useState<Range>("30d");
   const { data, isLoading } = useQuery({
     queryKey: ["dashboard", "overview"],
     queryFn: dashboardApi.overview,
@@ -42,6 +72,7 @@ export default function AnalyticsPage() {
       <PageHeader
         title="Analytics"
         subtitle="Trend analysis for annual product quality review (APQR) and complaint patterns"
+        actions={<DateRangeToolbar value={range} onChange={setRange} />}
       />
       {isLoading || !data ? (
         <AnalyticsSkeleton />

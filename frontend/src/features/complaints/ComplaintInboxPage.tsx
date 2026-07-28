@@ -258,7 +258,9 @@ export default function ComplaintInboxPage() {
                       }}
                     >
                       <TableCell>
-                        <Mono sx={{ fontWeight: 600 }}>{row.complaint_number}</Mono>
+                        <span className="tw:font-mono tw:text-xs tw:font-medium tw:text-slate-700 tw:dark:text-zinc-300">
+                          {row.complaint_number}
+                        </span>
                       </TableCell>
                       <TableCell>{row.customer_name ?? "—"}</TableCell>
                       <TableCell>{row.product_name ?? "—"}</TableCell>
